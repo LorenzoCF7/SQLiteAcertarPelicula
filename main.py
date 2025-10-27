@@ -2,13 +2,15 @@ import conection
 import random
 import os
 
+from conection import *
 
 # 0. INICIALIZAR
-conection.inicializar_db()
 
 ruta = "adivinarpelicula.db"
 
 if not os.path.exists(ruta):
+    conection.obtener_conexion()
+    conection.inicializar_db()
 
     # 1. CREATE: Insertar datos
     print("\n--- 1. INSERTAR DATOS (CREATE) ---")
@@ -52,15 +54,15 @@ if not os.path.exists(ruta):
     conection.guardar_pelicula("Deadpool", "Mercenario", "Humor", "Violencia", "Marvel", "Ryan Reynolds", "Antiheroe", "Acción",
                      "Comedia", "2016")
 
-# 2. READ: Leer todos los datos
-print("\n--- 2. CONSULTAR TODOS (READ ALL) ---")
 inventario = conection.leer_peliculas()
-
+puntuaciones = conection.leer_puntuaciones()
 
 fin = False
 pelicula = random.randint(1, 20)
 puntuacion = 30
 num_pista = 1
+
+nombre = input("Introduce un nombre: ")
 
 while not fin and puntuacion>0:
     print(f"Puntuacion: {puntuacion}")
@@ -69,6 +71,7 @@ while not fin and puntuacion>0:
     print("Elige una opcion.")
     print("1. Pedir pista")
     print("2. Introducir pelicula")
+    print("3. Ver puntuaciones")
     opcion = input("Elige una opcion: ")
     if opcion == "1" and puntuacion > 3:
         print("La pista es...")
@@ -86,7 +89,13 @@ while not fin and puntuacion>0:
             print("El id de la pelicula es incorrecto (-3 pts)")
             puntuacion -= 3
 
+    elif opcion == "3":
+        print("PUNTUACIONES")
+        for p in puntuaciones:
+            print(f"ID: {p[0]}, Nombre: {p[1]}, Puntuacion: {p[2]}")
     else:
         print("OPCION INVALIDA")
 if puntuacion == 0:
         print("No te quedan intentos")
+
+conection.guardar_puntuacion(nombre, puntuacion)

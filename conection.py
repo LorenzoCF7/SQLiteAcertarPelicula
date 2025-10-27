@@ -25,6 +25,13 @@ def inicializar_db():
                     pista9 TEXT NOT NULL
                 )
             """)
+            cursor.execute("""
+                CREATE TABLE IF NOT EXISTS puntuaciones (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    nombre TEXT NOT NULL,
+                    puntuacion int NOT NULL
+                )
+            """)
             conn.commit()
         print("Base de datos y tabla inicializadas.")
     except sqlite3.Error as e:
@@ -43,8 +50,21 @@ def guardar_pelicula(nombre, pista1, pista2, pista3, pista4, pista5, pista6, pis
     except sqlite3.Error as e:
         print(f"Error al guardar pelicula: {e}")
 
+
+def guardar_puntuacion(nombre, puntuacion):
+    """Inserta un nuevo producto en la tabla."""
+    try:
+        with obtener_conexion() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                "INSERT INTO puntuaciones (nombre, puntuacion) VALUES (?, ?)",
+                (nombre, puntuacion)
+            )
+            conn.commit() # ¡Guardar los cambios es CRUCIAL!
+    except sqlite3.Error as e:
+        print(f"Error al guardar pelicula: {e}")
 def leer_peliculas():
-    """Recupera todos los productos de la tabla."""
+    """Recupera todos las peliculas de la tabla."""
     try:
         with obtener_conexion() as conn:
             cursor = conn.cursor()
@@ -52,7 +72,18 @@ def leer_peliculas():
             peliculas = cursor.fetchall()
             return peliculas
     except sqlite3.Error as e:
-        print(f"Error al leer productos: {e}")
+        print(f"Error al leer peliculas: {e}")
+        return []
+
+def leer_puntuaciones():
+    try:
+        with obtener_conexion() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT id, nombre, puntuacion FROM puntuaciones")
+            puntuaciones = cursor.fetchall()
+            return puntuaciones
+    except sqlite3.Error as e:
+        print(f"Error al leer puntuaciones: {e}")
         return []
 
 def pedir_pista(id_pelicula, num_pista):
