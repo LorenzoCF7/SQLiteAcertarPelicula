@@ -6,7 +6,7 @@ def obtener_conexion(nombre_db="adivinarpelicula.db"):
     return sqlite3.connect(nombre_db)
 
 def inicializar_db():
-    """Crea la tabla 'productos' si no existe."""
+    """Crea las tablas 'peliculas' y 'puntuaciones' si no existen."""
     try:
         with obtener_conexion() as conn:
             cursor = conn.cursor()
@@ -29,16 +29,15 @@ def inicializar_db():
                 CREATE TABLE IF NOT EXISTS puntuaciones (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     nombre TEXT NOT NULL,
-                    puntuacion int NOT NULL
+                    puntuacion INTEGER NOT NULL
                 )
             """)
             conn.commit()
-        print("Base de datos y tabla inicializadas.")
     except sqlite3.Error as e:
         print(f"Error al inicializar la DB: {e}")
 
 def guardar_pelicula(nombre, pista1, pista2, pista3, pista4, pista5, pista6, pista7, pista8, pista9):
-    """Inserta un nuevo producto en la tabla."""
+    """Inserta una nueva película en la tabla."""
     try:
         with obtener_conexion() as conn:
             cursor = conn.cursor()
@@ -46,13 +45,12 @@ def guardar_pelicula(nombre, pista1, pista2, pista3, pista4, pista5, pista6, pis
                 "INSERT INTO peliculas (nombre, pista1, pista2, pista3, pista4, pista5, pista6, pista7, pista8, pista9) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
                 (nombre, pista1, pista2, pista3, pista4, pista5, pista6, pista7, pista8, pista9)
             )
-            conn.commit() # ¡Guardar los cambios es CRUCIAL!
+            conn.commit()
     except sqlite3.Error as e:
         print(f"Error al guardar pelicula: {e}")
 
-
 def guardar_puntuacion(nombre, puntuacion):
-    """Inserta un nuevo producto en la tabla."""
+    """Inserta una nueva puntuación en la tabla."""
     try:
         with obtener_conexion() as conn:
             cursor = conn.cursor()
@@ -60,43 +58,43 @@ def guardar_puntuacion(nombre, puntuacion):
                 "INSERT INTO puntuaciones (nombre, puntuacion) VALUES (?, ?)",
                 (nombre, puntuacion)
             )
-            conn.commit() # ¡Guardar los cambios es CRUCIAL!
+            conn.commit()
     except sqlite3.Error as e:
-        print(f"Error al guardar pelicula: {e}")
+        print(f"Error al guardar puntuacion: {e}")
+
 def leer_peliculas():
-    """Recupera todos las peliculas de la tabla."""
+    """Recupera todas las películas de la tabla."""
     try:
         with obtener_conexion() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT id, nombre FROM peliculas")
-            peliculas = cursor.fetchall()
-            return peliculas
+            return cursor.fetchall()
     except sqlite3.Error as e:
         print(f"Error al leer peliculas: {e}")
         return []
 
 def leer_puntuaciones():
+    """Recupera todas las puntuaciones de la tabla."""
     try:
         with obtener_conexion() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT id, nombre, puntuacion FROM puntuaciones")
-            puntuaciones = cursor.fetchall()
-            return puntuaciones
+            return cursor.fetchall()
     except sqlite3.Error as e:
         print(f"Error al leer puntuaciones: {e}")
         return []
 
 def pedir_pista(id_pelicula, num_pista):
+    """Retorna la pista correspondiente a la película y número de pista."""
     try:
         with obtener_conexion() as conn:
             cursor = conn.cursor()
-            cursor.execute(
-            f"SELECT pista{num_pista} FROM peliculas WHERE id = ?",
-            (id_pelicula,))
+            cursor.execute(f"SELECT pista{num_pista} FROM peliculas WHERE id = ?", (id_pelicula,))
             resultado = cursor.fetchone()
             if resultado:
-                print(resultado[0])
+                return resultado[0]
             else:
-                print("Película no encontrada o pista no disponible.")
+                return "Película no encontrada o pista no disponible."
     except sqlite3.Error as e:
         print(f"Error al obtener pista: {e}")
+        return "Error al obtener pista."
