@@ -4,7 +4,6 @@ from tkinter import messagebox
 import random
 import conection
 
-# Inicializar base de datos si no existe
 ruta = "adivinarpelicula.db"
 if not os.path.exists(ruta):
     conection.obtener_conexion()
@@ -30,14 +29,12 @@ if not os.path.exists(ruta):
     conection.guardar_pelicula("Buscando a Nemo", "Peces", "Océano", "Marlin", "Dory", "Aventura", "Animación","Infantil", "Pixar", "2003")
     conection.guardar_pelicula("Deadpool", "Mercenario", "Humor", "Violencia", "Marvel", "Ryan Reynolds", "Antiheroe","Acción", "Comedia", "2016")
 
-# Variables globales del juego
 inventario = conection.leer_peliculas()
 puntuaciones = conection.leer_puntuaciones()
 pelicula_actual = random.randint(1, len(inventario))
 puntuacion = 30
 num_pista = 1
 
-# Funciones
 def pedir_pista():
     global puntuacion, num_pista
     if puntuacion > 3:
@@ -78,13 +75,11 @@ def guardar_puntuacion():
     nombre = nombre_entry.get()
     conection.guardar_puntuacion(nombre, puntuacion)
 
-# Crear ventana principal
 root = tk.Tk()
 root.title("Adivina la Película 🎬")
 root.geometry("600x800")
 root.configure(bg="#2c3e50")
 
-# Widgets
 tk.Label(root, text="Introduce tu nombre:", bg="#2c3e50", fg="white", font=("Arial", 14)).pack(pady=10)
 nombre_entry = tk.Entry(root, font=("Arial", 14))
 nombre_entry.pack(pady=5)
@@ -102,7 +97,6 @@ pista_label.pack(pady=10)
 respuesta_entry = tk.Entry(root, font=("Arial", 14))
 respuesta_entry.pack(pady=5)
 
-# Botones
 tk.Button(root, text="Pedir pista (-3 pts)", bg="#e67e22", fg="white", font=("Arial", 14), command=pedir_pista).pack(pady=5)
 tk.Button(root, text="Introducir ID de película", bg="#27ae60", fg="white", font=("Arial", 14), command=comprobar_respuesta).pack(pady=5)
 tk.Button(root, text="Ver puntuaciones", bg="#2980b9", fg="white", font=("Arial", 14), command=mostrar_puntuaciones).pack(pady=5)
